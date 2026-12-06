@@ -25,6 +25,7 @@ This repo contains instructions and templates only. It has no code that runs on 
 |---|---|
 | [BOOTSTRAP.md](BOOTSTRAP.md) | Script the agent executes to set itself up |
 | [templates/](templates/) | Fill-in operating files: SOUL, AGENTS, user profile, build contract, closeout, change plan, mission handoff |
+| [templates/OWNER-DECISIONS.md](templates/OWNER-DECISIONS.md) | Binding repo decisions and their enforcers |
 | [docs/01-operating-principles.md](docs/01-operating-principles.md) | Tool discipline, honesty, finishing the job |
 | [docs/02-build-standard.md](docs/02-build-standard.md) | How software gets built and verified |
 | [docs/03-safety-and-approvals.md](docs/03-safety-and-approvals.md) | Approval gates, plan/risks/rollback, untrusted content |

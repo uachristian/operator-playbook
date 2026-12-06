@@ -26,7 +26,7 @@ Build approval is not deployment approval, publication approval, or permission t
 ## 3. Preflight
 
 - Record the repo, base commit, and any uncommitted or untracked files and who owns them.
-- Record runtime versions, dependency lock state, and the test inventory.
+- Record runtime versions, dependency lock state, and the base test inventory and collected count.
 - Run the existing tests once and record baseline failures, so new regressions are distinguishable from old ones.
 - A missing prerequisite is BLOCKED, not PASS.
 
@@ -39,17 +39,32 @@ When two components exchange data:
 - Freeze exact field types and representations (epoch number vs ISO string, status key vs display label). Two hand-written mocks that agree only with themselves hide real breakage.
 - Never use real customer data as fixtures. Anonymize reported examples without simplifying their structure.
 
-## 5. Prove one real path early
+## 5. Working vertical slice first
 
-- Build one end-to-end slice through the real producer, parser, API, and consumer before broadening.
+- Wire the thinnest real path from caller to output. Run it with the actual flags, defaults, and packaging before adding defensive edge-case layers or splitting out helper libraries. Keep required safety controls in place from the start.
 - UI work needs a real interaction checkpoint. Syntax checks and source-string searches do not prove a UI works.
 - Label simulated or disconnected boundaries honestly.
+
+### Ground-truth calibration before UI polish
+
+For pricing, estimation, or decision tools, hold out an authorized historical corpus with real outcomes. Keep the expected outputs out of the tool's inputs and the holdout out of tuning. Run blind, compare against actual or independently owner-verified outcomes, and measure error against agreed thresholds before polishing or rolling out the UI. Agent-authored drafts are never ground truth.
 
 ## 6. Reproduce, then fix
 
 - For bugs: reproduce, find the root cause, write a failing test, observe it fail, then fix and observe it pass. Do not claim test-first without an observed failure.
 - A new guard needs two tests: one proving it rejects bad input, one proving the healthy path still works.
-- Run focused tests, type checks, and lint during iteration. Check that the test count did not silently drop.
+- Run focused tests, type checks, and lint during iteration.
+
+### Tiered testing
+
+1. The builder runs focused checks for its changes.
+2. The parent runs fast affected checks as each lane is integrated.
+3. Run the full required suite once on the integrated merge candidate. Rerun required checks invalidated by later changes.
+4. Reviewers inspect diffs and run targeted probes. Verify the full-suite receipt rather than repeating the suite.
+
+### Gate independence and test integrity
+
+Builders must not edit or weaken the gate runner that judges their work. Keep it under independent control. Collect base and candidate tests under the same conditions: the candidate count must meet or exceed the base count. Compare test identities and skip status too. Unwaived deletions or new skips fail even if new tests keep the count up. Record any approved waiver explicitly.
 
 ## 7. Full verification
 
@@ -61,23 +76,36 @@ When two components exchange data:
 ## 8. Review proportionate to risk
 
 - Routine reversible fix: focused tests and your own diff review.
-- High risk (auth, permissions, secrets, migrations, payments, removing a validation guard): implementation, one adversarial review of the frozen candidate, one remediation batch, one final review of the exact release candidate.
+- High risk (auth, permissions, secrets, migrations, payments, removing a validation guard): independently review a frozen candidate and verify the exact release candidate after remediation.
 - A reviewer from a different model family is stronger evidence than the same model reviewing itself.
-- Continue past that only for a reproduced critical/high finding, a failing required gate, missing required integration evidence, or owner-approved new scope.
 - If effort reaches roughly twice the estimate, stop and ask the owner about scope.
+
+### Basics-first review order
+
+1. **Pass 1 — Basics.** Exercise the real happy path with actual flags and packaging. Check defaults, user-facing copy, and output. Ask what can be simpler.
+2. **Pass 2 — Security and edge cases.** Start only after Basics pass. Check trust boundaries, failure handling, recovery, and realistic edge cases.
+
+### Bounded review loops and frozen backlog
+
+State the threat model in the review brief: assets, trust boundaries, assumed access, and what is out of scope. Cap autonomous review and repair at two fix rounds for MEDIUM-or-higher findings with a realistic trigger and observable impact in normal operation or within that threat model. Freeze LOW findings in a backlog; severity never waives a required gate. After round two, ship only if required gates pass and documented residual risks are within approved tolerance. Otherwise hold and escalate one concrete owner design question. Do not start another autonomous round.
+
+### Provenance on handed-on facts
+
+Every number, metric, or status in a handoff, brief, or review needs the command, commit, and observation time, or a `file:line` reference and commit. Without that evidence, mark it UNVERIFIED.
 
 ## 9. Close out
 
 - Fill `templates/build-closeout.md`.
 - Report built, tested, reviewed, deployed, and live-verified separately.
 - List every acceptance ID as passed, failed, or not exercised.
+- Separate the exact-tip release verdict from pending housekeeping or inventory updates.
 - Clean up only temporary artifacts you created; record each one.
 - Stop when approved gates pass. Optional improvements go to a backlog, not another release cycle.
 
 ## Anti-patterns
 
 - Green subset presented as full pass.
-- Child agent's summary accepted without checking the diff and rerunning tests.
+- Child agent's summary accepted without checking the diff and evidence.
 - Mocked suite cited as proof of a real external integration.
 - Testing a moving shared checkout as if it were a fixed candidate.
 - Pipes or cleanup commands that mask a failing exit code.

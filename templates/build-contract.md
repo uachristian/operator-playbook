@@ -22,6 +22,9 @@ Copy from project docs, manifests, task runners, CI. Read side effects before ru
 | R1 | Full release checks | TO DISCOVER | NOT RUNNABLE | per risk | full suite, integration, security scan |
 
 - Baseline failures that existed before this work:
+- Base collected count, test inventory, and collection conditions:
+- Candidate collected count must be >= base; fail on unwaived test deletions or new skips:
+- Independent gate runner owner (not the builder):
 - Missing prerequisites and approved resolution:
 - Security scan surfaces; known vulnerabilities (target: zero):
 
@@ -45,6 +48,16 @@ Copy from project docs, manifests, task runners, CI. Read side effects before ru
 - Worker cap actually available:
 - Parent-owned shared files and long-running processes:
 - Contract change protocol: pause dependent lanes, revise contract and tests, reissue; independent lanes continue.
+
+## Review and release plan
+
+- Threat model: assets, trust boundaries, assumed access, out-of-scope cases:
+- Pass 1 — Basics: real happy path, flags, packaging, defaults, copy, and needless complexity:
+- Pass 2 — Security and edge cases: start only after Pass 1 passes; list required review and probes:
+- At most two autonomous fix rounds for realistic MEDIUM-or-higher findings; freeze LOWs in backlog. After the cap, ship only if required gates pass and residuals are documented and acceptable; otherwise hold and escalate one owner design question.
+- Handoff and review facts (numbers, metrics, status): command + commit + observation time, or `file:line` + commit; otherwise mark UNVERIFIED.
+- Exact-tip release verification gates (tests, review, required live checks):
+- Separate closeout items (housekeeping and inventory, not release gates):
 
 ## Milestone handoff (update when state changes)
 - Current commit / artifact identity:

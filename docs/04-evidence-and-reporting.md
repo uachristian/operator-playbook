@@ -27,7 +27,11 @@ Never write "executed" before execution or "done" before readback.
 - coverage (all, sample, partial);
 - unknowns.
 
-Missing or stale evidence is UNKNOWN, not healthy. A job with no recent result is UNKNOWN, not passing.
+### Freshness is separate from outcome
+
+- No `verified-on` or `valid-as-of` date: freshness is **UNKNOWN**. Never present the claim as current.
+- A dated claim past its `review-by` date is **STALE**, not undated. Recheck it before relying on it.
+- Dated historical records provide context. They never override a current-state hub; if the hub is stale or unverified, check the live source instead.
 
 ## Recurring reports
 
@@ -51,12 +55,20 @@ End every task with:
 5. What needs the owner, as concrete decisions or steps.
 6. Rollback status.
 
+### Release verified vs. closeout pending
+
+Report **RELEASE VERIFIED** only for the exact tip that passed required tests, review, and any required live checks. Report **CLOSEOUT PENDING** separately for remaining housekeeping or inventory updates. Missing release proof is a release blocker, not housekeeping.
+
 ## Subagent and third-party results
 
 - A child agent's summary is a claim. Check the actual diff, files, and test runs yourself.
 - File existence is not correctness. A green mocked test is not integration proof.
 - Late results: match them to the current mission, scope, and candidate before acting. Classify as CURRENT, UNVERIFIED, SUPERSEDED, ALREADY_INCORPORATED, WRONG_MISSION, or INVALID.
 - An old security finding still requires reproduction against current code, even if superseded.
+
+## Outcome receipts vs. exit codes
+
+Exit 0 only tells you the script finished without reporting an error. It does not prove the intended outcome. Require a small structured receipt: run and target identity, observation time, outcome, and readback evidence. No receipt or a stale receipt means the current outcome is UNKNOWN, not healthy.
 
 ## Exit codes and logs
 

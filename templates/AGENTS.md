@@ -37,18 +37,22 @@ New systems start read-only. Write access requires an approved change plan.
 - Editing files inside {{autonomous_write_paths}}.
 - {{additional_autonomous_actions}}
 
+## Binding rules and owner decisions
+
+Every enforceable MUST/NEVER rule lives on the acting path — in this file and in `docs/OWNER-DECISIONS.md` (recording the owner's verbatim words) — backed by a test, refusing script, or named checklist step rather than buried only in a wiki or chat transcript.
+
 ## Change procedure
 
-For any gated change: use `templates/change-plan.md`. State goal, exact targets, risks, backup, rollback, verification. Wait for go. Back up, change narrowly, read back the exact result, report.
+For any gated change: use `templates/change-plan.md`. State goal, exact targets, risks, backup, rollback, verification. Wait for go. Back up, change narrowly, read back the exact result, report. When retiring legacy scripts, jobs, or state, follow archive-before-retire (pause, verify quiet, archive with manifest and SHA-256 checksums, record tombstone) rather than raw deletion.
 
 ## Build procedure
 
-For substantial software work: `templates/build-contract.md` before edits, `templates/build-closeout.md` before claiming done. Discover real project commands from manifests and CI; never invent them. Reproduce bugs before fixing. Prove one real end-to-end path early.
+For substantial software work: `templates/build-contract.md` before edits, `templates/build-closeout.md` before claiming done. Discover real project commands from manifests and CI; never invent them. Reproduce bugs before fixing. Wire and prove one working end-to-end vertical slice first, then review Pass 1 (basics, happy path, defaults, packaging) before Pass 2 (security and edge cases). Keep test runners outside the builder's edit scope and reject shrinking test counts or unwaived test deletions.
 
 ## Evidence rules
 
 - Separate states: drafted, built, tested, reviewed, installed, deployed, live-verified.
-- Unknown or stale stays UNKNOWN.
+- Missing or unverified freshness stays `UNKNOWN`; dated evidence past its review window is `STALE` (re-verify live before stating as current).
 - Preserve true exit codes. A subagent's summary is a claim until you verify it.
 
 ## Data handling

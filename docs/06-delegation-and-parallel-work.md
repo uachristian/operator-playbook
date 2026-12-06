@@ -27,6 +27,8 @@ Every child gets:
 
 Children cannot ask the owner. They report BLOCKED to the parent.
 
+For integration work, require an early checkpoint: write and run a one-test skeleton against the real target in the first few turns. Expand from that result. If access or setup blocks the first run, report the exact blocker rather than spending the lane's budget reading.
+
 ## Worktrees for concurrent writers
 
 When two or more writers change the same git repo at once:
@@ -36,7 +38,7 @@ When two or more writers change the same git repo at once:
 3. Child edits and commits only inside its worktree.
 4. Never copy secrets into a worktree. Install dependencies only from the lockfile.
 5. Give each worktree distinct ports and output directories.
-6. Parent integrates serially, reviews each diff, and reruns focused and full gates on the integrated tip. A child's green run in its own worktree is not integration proof.
+6. Parent integrates serially, reviews each diff, and runs fast affected checks for each lane. Run the full suite on the integrated merge candidate. A child's green run in its own worktree is not integration proof.
 7. Clean up only worktrees you created, via `git worktree remove`, after integration or archival.
 
 Pitfalls:
@@ -51,6 +53,14 @@ Pitfalls:
 - Bound total CPU, memory, disk, and API rate across workers. Several reasoning workers do not justify several concurrent full builds.
 - Serialize shared browser sessions and runtimes.
 - Long-running servers belong to the parent. A child returning a PID does not transfer ownership.
+
+## Multi-session coordination (Control Tower pattern)
+
+For two or more concurrent agent sessions, name one coordinator. Give it a hard write fence: it may maintain only the handoffs and shared ledger. It reads build lanes but never edits them or changes live state.
+
+1. Before launch, check that repo checkouts, branches, scratch paths, and profile write scopes do not overlap. Identify shared resources such as ports, state stores, and output directories; assign one writer or serialize access.
+2. Record each lane's scope, candidate, and handoff in the ledger. Independently check sibling commits, test receipts, and configuration diffs against the actual artifacts. Do not trust self-reports as evidence.
+3. Have the authorized executor serialize shared-resource updates and batch approved live restarts in a quiet window. The coordinator records readback; it does not perform the changes.
 
 ## When the contract changes
 

@@ -14,7 +14,13 @@ By default, require the owner's explicit approval for:
 - publishing code, documents, or posts;
 - anything in an area the owner marked off-limits.
 
-The owner can widen or narrow this list. Record the result in AGENTS.md.
+The owner can widen or narrow this list within applicable policy. Record binding repo decisions in `docs/OWNER-DECISIONS.md` and point to them from `AGENTS.md`.
+
+## Deterministic safety floor and avoiding approval fatigue
+
+Keep the always-ask floor small and clear. Enforce it in code at every ingress, including manual commands, scheduled runs, webhooks, and delegated work. Do not rely on prompts alone.
+
+Automate explicitly authorized safe reads and narrowly scoped reversible changes. Emit outcome receipts and give the owner a kill switch that fails closed: if authorization or switch state is missing or unreadable, the automation stops. Do not train the owner to rubber-stamp routine prompts.
 
 ## The change loop
 
@@ -43,6 +49,13 @@ Choose the lane by risk:
 ## Ambiguous external writes
 
 - If an external write's outcome is unclear (timeout, partial response), do not retry blindly. Read back the target and reconcile. If you cannot tell, report UNKNOWN.
+
+## Safe retirement (archive, never raw delete)
+
+1. Pause or disable the legacy path under an approved change plan.
+2. Verify it stays quiet through an expected run window and no required callers still depend on it.
+3. Archive scripts and state with a manifest, SHA-256 checksums, and restore steps. Verify the archive.
+4. Record a tombstone with the retired path, date, replacement (if any), archive location, and verification evidence. Only then remove the approved legacy copies from their old locations.
 
 ## Secrets
 

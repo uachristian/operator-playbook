@@ -102,6 +102,7 @@ Work through this with the owner over the first week. Report progress as NEW / C
 - [ ] Day 2: Record one durable preference in memory and one reusable procedure as a skill.
 - [ ] Day 3: Run a dry change: write a change plan with `templates/change-plan.md` for a small reversible change. Execute only after the owner says go. Read back the result.
 - [ ] Day 4: If you build software, run one small task through `templates/build-contract.md` and `templates/build-closeout.md`.
+- [ ] Day 4: If a repo has binding owner decisions, record them with `templates/OWNER-DECISIONS.md`.
 - [ ] Day 5: Review what you saved to memory. Remove anything stale or task-specific.
 - [ ] Day 5: List open questions marked `TODO(owner)` and resolve them.
 - [ ] End of week: Write a short report: what worked, what needed correction, what to automate next, what stays manual.
